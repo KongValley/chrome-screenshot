@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SnapCast - 截图与录屏助手",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Chrome 截图、滚动长图、标注编辑与高清录屏（支持画中画、音视频混录、MP4/WebM/GIF 导出）",
   "icons": {
     "16": "icons/icon16.png",

@@ -425,6 +425,24 @@ if (!window.__SNAPCAST_CONTENT_LOADED__) {
     const fixed: HTMLElement[] = [];
     const sticky: HTMLElement[] = [];
     try {
+      const scrollbarStyle = new CSSStyleSheet();
+      scrollbarStyle.replaceSync(`
+        :root, :root * {
+          scrollbar-width: none !important;
+          scrollbar-gutter: auto !important;
+        }
+        :root::-webkit-scrollbar, :root *::-webkit-scrollbar {
+          display: none !important;
+          width: 0 !important;
+          height: 0 !important;
+        }
+      `);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, scrollbarStyle];
+      restoreStyles.push(() => {
+        document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== scrollbarStyle);
+      });
+      override(html, 'scrollbar-width', 'none');
+      override(html, 'scrollbar-gutter', 'auto');
       override(html, 'scroll-behavior', 'auto');
       override(html, 'scroll-snap-type', 'none');
       const all = document.body.querySelectorAll<HTMLElement>('*');

@@ -258,7 +258,7 @@ export default function App() {
                 </div>
                 <div>
                   <div className="text-sm font-medium text-slate-100">整页滚动长图</div>
-                  <div className="text-[11px] text-slate-400">自动滚动并隐藏吸顶导航无缝拼接</div>
+                  <div className="text-[11px] text-slate-400">自动隐藏滚动条，逐屏拼接长图</div>
                 </div>
               </div>
               <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">

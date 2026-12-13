@@ -4,9 +4,9 @@
 
 ## 安装发布版
 
-1. 在 [GitHub Releases](https://github.com/KongValley/chrome-screenshot/releases/latest) 下载 `SnapCast-v1.0.2.zip` 并解压。
+1. 在 [GitHub Releases](https://github.com/KongValley/chrome-screenshot/releases/latest) 下载 `SnapCast-v1.0.3.zip` 并解压。
 2. 打开 `chrome://extensions/`，开启开发者模式，点击「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的目录。
-3. 升级已加载的版本时，先保存正在进行的录制和编辑，再将解压后的文件更新到原目录，在扩展管理页点击「重新加载」。
+3. `manifest.json` 已固定公钥 `"key"`，在不同目录或电脑上加载已解压扩展时扩展 ID 保持不变（`mjkebgbihpgceohhjgmfcfeomhkfjded`），升级时先保存正在进行的录制和编辑，再更新文件并点击「重新加载」即可。
 
 ## 功能特性
 
@@ -29,6 +29,9 @@
 - 支持系统或标签页声音与麦克风混录，以及圆形或圆角矩形的摄像头画中画。可调整位置、尺寸和水平镜像。
 - 优先导出原生 MP4，浏览器不支持时回退到 WebM。**本地 GIF 导出**每段最多 450 帧，8、10、15 FPS 分别可导出 56.25、45、30 秒。超限时请缩短片段或降低帧率。
 - 扩展图标显示 `REC` / `II` 状态。可在弹窗中暂停、继续或停止录制。后台服务重启后可恢复控制，录制期间请保持工作室标签页打开。
+
+### 4. 界面主题
+- 弹窗、标注编辑器与录屏工作室均支持浅色 / 深色模式一键切换，首次默认跟随系统主题，切换后自动持久化并在各页面实时同步。
 
 ## 构建与加载
 

@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SnapCast - 截图与录屏助手",
-  "version": "1.0.2",
+  "version": "1.0.3",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnex+LIBFbFXGK2bPMbdCCuRYPouQkSP8icyBi2PI3lj2cQ2ML2B9QlFlX3vf5KeaqnsbxNmxomCNaFEZpIyi59t386u+7oYLEnBe/DrocxmpWxL04tiktjF1pJqzJY3SCEYQkL5FLDefrHM1JGjXyxDHwleNfiYseyHOpF2kfkSjaUlFplMoJzAFGQndoMWaKTbVZuzeebMbAVXvHtok9j2tiI+plD3nTTd6+Xsi0HaeJl9kRPeinHJxzDt2sH1RxHmxjNvf4IGzsuy8uYtgwSoOjbgtmIbGsndhfwz+uESDHNhmHBqzqgsCVXI/+hr5Nwp/cR1iQ+J4bwy6f/UI1wIDAQAB",
   "description": "Chrome 截图、滚动长图、标注编辑与高清录屏（支持画中画、音视频混录、MP4/WebM/GIF 导出）",
   "icons": {
     "16": "icons/icon16.png",

@@ -27,6 +27,7 @@ import {
 import { listCaptures } from '../shared/storage';
 import { useRecordConfig } from '../shared/useRecordConfig';
 import { formatDuration } from '../shared/imageUtils';
+import { ThemeToggle } from '../shared/ThemeToggle';
 
 type TabKey = 'screenshot' | 'record';
 
@@ -92,31 +93,34 @@ export default function App() {
   ];
 
   return (
-    <div className="w-[360px] bg-slate-950 text-slate-100 select-none">
+    <div className="w-[360px] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 select-none">
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 border-b border-slate-800/80 bg-slate-900/60">
+      <header className="flex items-center justify-between px-4 py-3 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/60">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center shadow-md shadow-indigo-500/20">
             <Camera className="w-4 h-4 text-white" />
           </div>
           <div>
-            <h1 className="text-sm font-semibold tracking-tight leading-none">SnapCast</h1>
-            <p className="text-[11px] text-slate-400 mt-0.5">截图 · 标注 · 高清录屏</p>
+            <h1 className="text-sm font-semibold tracking-tight leading-none text-slate-900 dark:text-slate-100">SnapCast</h1>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">截图 · 标注 · 高清录屏</p>
           </div>
         </div>
-        <button
-          onClick={() => void triggerAction('editor', { type: 'OPEN_EDITOR' })}
-          className="text-xs text-slate-400 hover:text-slate-100 flex items-center gap-1 px-2 py-1 rounded-md hover:bg-slate-800 transition cursor-pointer"
-          title="打开标注编辑器"
-        >
-          <History className="w-3.5 h-3.5" />
-          <span>图库</span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          <ThemeToggle />
+          <button
+            onClick={() => void triggerAction('editor', { type: 'OPEN_EDITOR' })}
+            className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 flex items-center gap-1 px-2 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            title="打开标注编辑器"
+          >
+            <History className="w-3.5 h-3.5" />
+            <span>图库</span>
+          </button>
+        </div>
       </header>
 
       {/* Live recording banner */}
       {recordingState?.isRecording && (
-        <div className="mx-3 mt-3 p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-between">
+        <div className="mx-3 mt-3 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/40 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span
               className={`w-2.5 h-2.5 rounded-full ${
@@ -124,10 +128,10 @@ export default function App() {
               }`}
             />
             <div className="text-xs">
-              <div className="font-medium text-rose-200">
+              <div className="font-medium text-rose-700 dark:text-rose-200">
                 {recordingState.isPaused ? '录制已暂停' : '正在录制中'}
               </div>
-              <div className="text-[11px] text-rose-300/80 font-mono">
+              <div className="text-[11px] text-rose-600/80 dark:text-rose-300/80 font-mono">
                 {formatDuration(recordingState.isPaused || !recordingState.startedAt
                   ? recordingState.elapsedMs
                   : now - recordingState.startedAt)}
@@ -141,7 +145,7 @@ export default function App() {
                 type: 'CONTROL_RECORDING',
                 action: recordingState.isPaused ? 'resume' : 'pause',
               }, false)}
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+              className="p-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-rose-200/80 dark:border-transparent text-slate-700 dark:text-slate-200 cursor-pointer"
               title={recordingState.isPaused ? '继续录制' : '暂停录制'}
             >
               {recordingState.isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
@@ -156,7 +160,7 @@ export default function App() {
             </button>
             <button
               onClick={() => void triggerAction('focus-rec', { type: 'OPEN_RECORDER' })}
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+              className="p-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-rose-200/80 dark:border-transparent text-slate-700 dark:text-slate-200 cursor-pointer"
               title="回到录屏页面"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -166,7 +170,7 @@ export default function App() {
       )}
 
       {/* Mode Tabs */}
-      <div className="grid grid-cols-2 gap-1 p-1.5 mx-3 mt-3 bg-slate-900 rounded-xl border border-slate-800">
+      <div className="grid grid-cols-2 gap-1 p-1.5 mx-3 mt-3 bg-slate-200/70 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
         <button
           onClick={() => {
             setActiveTab('screenshot');
@@ -175,7 +179,7 @@ export default function App() {
           className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
             activeTab === 'screenshot'
               ? 'bg-indigo-600 text-white shadow'
-              : 'text-slate-400 hover:text-slate-200'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
           <Camera className="w-3.5 h-3.5" />
@@ -189,7 +193,7 @@ export default function App() {
           className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
             activeTab === 'record'
               ? 'bg-rose-600 text-white shadow'
-              : 'text-slate-400 hover:text-slate-200'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
           <Video className="w-3.5 h-3.5" />
@@ -199,8 +203,8 @@ export default function App() {
 
       {/* Error banner */}
       {(error || saveError) && (
-        <div className="mx-3 mt-3 p-2.5 rounded-lg bg-rose-950/80 border border-rose-500/40 text-xs text-rose-200 flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+        <div className="mx-3 mt-3 p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/80 border border-rose-200 dark:border-rose-500/40 text-xs text-rose-700 dark:text-rose-200 flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500 dark:text-rose-400" />
           <span>{error || '无法保存录屏配置，请重试'}</span>
         </div>
       )}
@@ -212,18 +216,18 @@ export default function App() {
             <button
               disabled={busy !== null}
               onClick={() => void triggerAction('visible', { type: 'CAPTURE_VISIBLE' })}
-              className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-indigo-500/50 transition text-left cursor-pointer disabled:opacity-50"
+              className="w-full flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100/80 dark:hover:bg-slate-800/90 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500/50 shadow-xs dark:shadow-none transition text-left cursor-pointer disabled:opacity-50"
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                   <Camera className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-slate-100">可视区域截图</div>
-                  <div className="text-[11px] text-slate-400">快速截取当前浏览器窗口画面</div>
+                  <div className="text-sm font-medium text-slate-900 dark:text-slate-100">可视区域截图</div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">快速截取当前浏览器窗口画面</div>
                 </div>
               </div>
-              <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+              <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
                 Alt+Shift+V
               </kbd>
             </button>
@@ -231,18 +235,18 @@ export default function App() {
             <button
               disabled={busy !== null}
               onClick={() => void triggerAction('region', { type: 'START_REGION_SELECT' })}
-              className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-500/50 transition text-left cursor-pointer disabled:opacity-50"
+              className="w-full flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100/80 dark:hover:bg-slate-800/90 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-500/50 shadow-xs dark:shadow-none transition text-left cursor-pointer disabled:opacity-50"
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center">
                   <Crop className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-slate-100">区域框选截图</div>
-                  <div className="text-[11px] text-slate-400">自由拖拽框选 · 支持一键复制或标注</div>
+                  <div className="text-sm font-medium text-slate-900 dark:text-slate-100">区域框选截图</div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">自由拖拽框选 · 支持一键复制或标注</div>
                 </div>
               </div>
-              <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+              <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
                 Alt+Shift+S
               </kbd>
             </button>
@@ -250,18 +254,18 @@ export default function App() {
             <button
               disabled={busy !== null}
               onClick={() => void triggerAction('fullpage', { type: 'START_FULLPAGE_CAPTURE' })}
-              className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/50 transition text-left cursor-pointer disabled:opacity-50"
+              className="w-full flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100/80 dark:hover:bg-slate-800/90 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500/50 shadow-xs dark:shadow-none transition text-left cursor-pointer disabled:opacity-50"
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                   <ScrollText className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-slate-100">整页滚动长图</div>
-                  <div className="text-[11px] text-slate-400">自动隐藏滚动条，逐屏拼接长图</div>
+                  <div className="text-sm font-medium text-slate-900 dark:text-slate-100">整页滚动长图</div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">自动隐藏滚动条，逐屏拼接长图</div>
                 </div>
               </div>
-              <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+              <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
                 Alt+Shift+F
               </kbd>
             </button>
@@ -270,10 +274,10 @@ export default function App() {
             {recentCaptures.length > 0 && (
               <div className="pt-2">
                 <div className="flex items-center justify-between mb-1.5 px-0.5">
-                  <span className="text-[11px] font-medium text-slate-400">最近截图</span>
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">最近截图</span>
                   <button
                     onClick={() => void triggerAction('editor', { type: 'OPEN_EDITOR' })}
-                    className="text-[11px] text-indigo-400 hover:text-indigo-300 cursor-pointer"
+                    className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 cursor-pointer"
                   >
                     查看全部
                   </button>
@@ -288,7 +292,7 @@ export default function App() {
                           captureId: item.id,
                         })
                       }
-                      className="group relative aspect-video rounded-lg overflow-hidden border border-slate-800 hover:border-indigo-500 bg-slate-900 cursor-pointer"
+                      className="group relative aspect-video rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-indigo-500 bg-slate-100 dark:bg-slate-900 cursor-pointer"
                       title={item.title}
                     >
                       <img
@@ -303,16 +307,16 @@ export default function App() {
             )}
           </div>
         ) : !ready ? (
-          <p className="text-xs text-slate-400">正在加载录屏配置…</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">正在加载录屏配置…</p>
         ) : recordingState?.isRecording ? (
-          <button className="w-full p-3 text-sm cursor-pointer" onClick={() => void triggerAction('studio', { type: 'OPEN_RECORDER' })}>
+          <button className="w-full p-3 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-slate-800 dark:text-slate-100 transition cursor-pointer" onClick={() => void triggerAction('studio', { type: 'OPEN_RECORDER' })}>
             回到录屏工作室
           </button>
         ) : (
           <div className="space-y-3">
             {/* Source selection */}
             <div>
-              <label className="text-[11px] font-medium text-slate-400 block mb-1.5">录制范围</label>
+              <label className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block mb-1.5">录制范围</label>
               <div className="grid grid-cols-3 gap-1.5">
                 {sources.map((src) => (
                   <button
@@ -320,8 +324,8 @@ export default function App() {
                     onClick={() => updateConfig({ source: src.id })}
                     className={`flex flex-col items-center gap-1 py-2.5 px-2 rounded-xl border text-xs transition cursor-pointer ${
                       recordConfig.source === src.id
-                        ? 'bg-rose-500/15 border-rose-500 text-rose-200'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                        ? 'bg-rose-50 dark:bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-200 font-medium'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
                     }`}
                   >
                     {src.icon}
@@ -334,19 +338,19 @@ export default function App() {
             {/* Toggles */}
             <div className="space-y-1.5">
               <ToggleRow
-                icon={<Volume2 className="w-4 h-4 text-sky-400" />}
+                icon={<Volume2 className="w-4 h-4 text-sky-500 dark:text-sky-400" />}
                 label="系统 / 标签页声音"
                 checked={recordConfig.systemAudio}
                 onChange={(v) => updateConfig({ systemAudio: v })}
               />
               <ToggleRow
-                icon={<Mic className="w-4 h-4 text-emerald-400" />}
+                icon={<Mic className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />}
                 label="麦克风人声"
                 checked={recordConfig.micAudio}
                 onChange={(v) => updateConfig({ micAudio: v })}
               />
               <ToggleRow
-                icon={<UserCircle2 className="w-4 h-4 text-violet-400" />}
+                icon={<UserCircle2 className="w-4 h-4 text-violet-500 dark:text-violet-400" />}
                 label="摄像头画中画"
                 checked={recordConfig.webcamPip}
                 onChange={(v) => updateConfig({ webcamPip: v })}
@@ -354,17 +358,17 @@ export default function App() {
             </div>
 
             {/* Format */}
-            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 border border-slate-800">
-              <span className="text-xs text-slate-300">录制格式</span>
-              <div className="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <span className="text-xs text-slate-700 dark:text-slate-300">录制格式</span>
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800">
                 {(['mp4', 'webm'] as const).map((fmt) => (
                   <button
                     key={fmt}
                     onClick={() => updateConfig({ format: fmt })}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-medium uppercase transition cursor-pointer ${
                       recordConfig.format === fmt
-                        ? 'bg-slate-800 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs dark:shadow-none'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
                     {fmt}
@@ -382,7 +386,7 @@ export default function App() {
                   autoStart: true,
                 })
               }
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-sm font-semibold shadow-lg shadow-rose-900/30 transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-sm font-semibold shadow-lg shadow-rose-500/25 dark:shadow-rose-900/30 transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <span className="w-2.5 h-2.5 rounded-full bg-white" />
               开始录屏
@@ -396,7 +400,7 @@ export default function App() {
                   autoStart: false,
                 })
               }
-              className="w-full py-1.5 text-xs text-slate-400 hover:text-slate-200 transition cursor-pointer"
+              className="w-full py-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer"
             >
               打开录屏工作室（调试摄像头/麦克风 · 导出 GIF）
             </button>
@@ -422,19 +426,19 @@ function ToggleRow({
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition cursor-pointer"
+      className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition cursor-pointer"
     >
-      <div className="flex items-center gap-2.5 text-xs text-slate-200">
+      <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-200">
         {icon}
         <span>{label}</span>
       </div>
       <div
         className={`w-9 h-5 rounded-full p-0.5 transition-colors ${
-          checked ? 'bg-indigo-600' : 'bg-slate-700'
+          checked ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'
         }`}
       >
         <div
-          className={`w-4 h-4 rounded-full bg-white transition-transform ${
+          className={`w-4 h-4 rounded-full bg-white shadow-xs transition-transform ${
             checked ? 'translate-x-4' : 'translate-x-0'
           }`}
         />

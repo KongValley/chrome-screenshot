@@ -28,6 +28,7 @@ import {
 } from '../shared/types';
 import { useRecordConfig } from '../shared/useRecordConfig';
 import { formatDuration, formatFileName } from '../shared/imageUtils';
+import { ThemeToggle } from '../shared/ThemeToggle';
 import {
   AudioMixer,
   createAudioMixer,
@@ -548,52 +549,55 @@ export default function App() {
   const isAutoStartHint = new URLSearchParams(window.location.search).get('autostart') === '1';
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
       {/* Top Bar */}
-      <header className="h-14 px-6 border-b border-slate-800 bg-slate-900/70 flex items-center justify-between">
+      <header className="h-14 px-6 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/70 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-indigo-600 flex items-center justify-center shadow">
             <Video className="w-4 h-4 text-white" />
           </div>
           <div>
             <h1 className="text-sm font-semibold">SnapCast 录屏工作室</h1>
-            <p className="text-[11px] text-slate-400">支持画中画合成 · 系统+麦克风混录 · MP4 / WebM / GIF 导出</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">支持画中画合成 · 系统+麦克风混录 · MP4 / WebM / GIF 导出</p>
           </div>
         </div>
-        {phase === 'recording' && (
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/40 text-xs font-mono text-rose-200">
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                isPaused ? 'bg-amber-400' : 'bg-rose-500 animate-pulse'
-              }`}
-            />
-            <span>{isPaused ? '已暂停' : 'REC'}</span>
-            <span>{formatDuration(elapsedMs)}</span>
-          </div>
-        )}
+        <div className="flex items-center gap-3">
+          {phase === 'recording' && (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/40 text-xs font-mono text-rose-700 dark:text-rose-200">
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${
+                  isPaused ? 'bg-amber-400' : 'bg-rose-500 animate-pulse'
+                }`}
+              />
+              <span>{isPaused ? '已暂停' : 'REC'}</span>
+              <span>{formatDuration(elapsedMs)}</span>
+            </div>
+          )}
+          <ThemeToggle showLabel />
+        </div>
       </header>
 
       <main className="flex-1 max-w-5xl w-full mx-auto p-6">
         {error && (
-          <div className="mb-5 p-3.5 rounded-xl bg-rose-950/70 border border-rose-500/40 text-sm text-rose-200 flex items-center justify-between gap-3">
+          <div className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/70 border border-rose-200 dark:border-rose-500/40 text-sm text-rose-700 dark:text-rose-200 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0" />
               <span>{error}</span>
             </div>
-            <button onClick={() => setError(null)} className="text-rose-300 hover:text-white cursor-pointer">
+            <button onClick={() => setError(null)} className="text-rose-500 dark:text-rose-300 hover:text-rose-700 dark:hover:text-white cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           </div>
         )}
 
         {/* PHASE 1: SETUP */}
-        {saveError && <p className="mb-4 text-sm text-rose-300">无法保存录屏配置，请检查存储空间。</p>}
-        {!ready && <p className="text-sm text-slate-400">正在加载录屏配置…</p>}
-        {phase === 'starting' && <p className="text-sm text-slate-400">正在等待画面选择和设备授权…</p>}
+        {saveError && <p className="mb-4 text-sm text-rose-600 dark:text-rose-300">无法保存录屏配置，请检查存储空间。</p>}
+        {!ready && <p className="text-sm text-slate-500 dark:text-slate-400">正在加载录屏配置…</p>}
+        {phase === 'starting' && <p className="text-sm text-slate-500 dark:text-slate-400">正在等待画面选择和设备授权…</p>}
         {phase === 'cancelled' && (
           <div className="text-center space-y-4 py-24">
-            <p>录制未开始，已释放设备。</p>
-            <button className="px-4 py-2 rounded-lg bg-indigo-600 cursor-pointer" onClick={() => setPhase('setup')}>
+            <p className="text-slate-700 dark:text-slate-200">录制未开始，已释放设备。</p>
+            <button className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer" onClick={() => setPhase('setup')}>
               返回设置并恢复预览
             </button>
           </div>
@@ -603,14 +607,14 @@ export default function App() {
             {/* Left Settings */}
             <div className="lg:col-span-7 space-y-5">
               {isAutoStartHint && (
-                <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200">
+                <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-xs text-indigo-700 dark:text-indigo-200">
                   已同步你的录屏配置，点击下方「选择画面并开始录制」即可弹出 Chrome 画面选择器。
                 </div>
               )}
 
               {/* Source */}
-              <section className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">1. 选择录制范围</h2>
+              <section className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-none space-y-3">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. 选择录制范围</h2>
                 <div className="grid grid-cols-3 gap-3">
                   {sources.map((src) => (
                     <button
@@ -618,33 +622,33 @@ export default function App() {
                       onClick={() => updateConfig({ source: src.id })}
                       className={`p-3.5 rounded-xl border text-left transition cursor-pointer ${
                         config.source === src.id
-                          ? 'bg-rose-500/15 border-rose-500 text-rose-100'
-                          : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                          ? 'bg-rose-50 dark:bg-rose-500/15 border-rose-500 text-rose-900 dark:text-rose-100'
+                          : 'bg-slate-50 dark:bg-slate-950/70 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
-                      <div className="mb-2 text-rose-400">{src.icon}</div>
+                      <div className="mb-2 text-rose-500 dark:text-rose-400">{src.icon}</div>
                       <div className="text-sm font-medium">{src.label}</div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">{src.desc}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{src.desc}</div>
                     </button>
                   ))}
                 </div>
               </section>
 
               {/* Audio & Camera */}
-              <section className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">2. 音频与摄像头</h2>
+              <section className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-none space-y-3">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. 音频与摄像头</h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     onClick={() => updateConfig({ systemAudio: !config.systemAudio })}
                     className={`flex items-center justify-between p-3.5 rounded-xl border transition cursor-pointer ${
                       config.systemAudio
-                        ? 'bg-sky-500/10 border-sky-500/50 text-sky-100'
-                        : 'bg-slate-950/60 border-slate-800 text-slate-400'
+                        ? 'bg-sky-50 dark:bg-sky-500/10 border-sky-400 dark:border-sky-500/50 text-sky-900 dark:text-sky-100'
+                        : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 text-sm">
-                      <Volume2 className="w-4 h-4 text-sky-400" />
+                      <Volume2 className="w-4 h-4 text-sky-500 dark:text-sky-400" />
                       <span>系统/标签页声音</span>
                     </div>
                     <span className="text-xs font-medium">{config.systemAudio ? '开启' : '关闭'}</span>
@@ -654,12 +658,12 @@ export default function App() {
                     onClick={() => updateConfig({ micAudio: !config.micAudio })}
                     className={`flex items-center justify-between p-3.5 rounded-xl border transition cursor-pointer ${
                       config.micAudio
-                        ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-100'
-                        : 'bg-slate-950/60 border-slate-800 text-slate-400'
+                        ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-400 dark:border-emerald-500/50 text-emerald-900 dark:text-emerald-100'
+                        : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 text-sm">
-                      <Mic className="w-4 h-4 text-emerald-400" />
+                      <Mic className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
                       <span>麦克风人声</span>
                     </div>
                     <span className="text-xs font-medium">{config.micAudio ? '开启' : '关闭'}</span>
@@ -668,9 +672,9 @@ export default function App() {
 
                 {/* Live Mic Meter */}
                 {config.micAudio && (
-                  <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center gap-3">
-                    <span className="text-[11px] text-slate-400 shrink-0">麦克风音量</span>
-                    <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">麦克风音量</span>
+                    <div className="flex-1 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-75"
                         style={{ width: `${micLevel}%` }}
@@ -683,12 +687,12 @@ export default function App() {
                   onClick={() => updateConfig({ webcamPip: !config.webcamPip })}
                   className={`w-full flex items-center justify-between p-3.5 rounded-xl border transition cursor-pointer ${
                     config.webcamPip
-                      ? 'bg-violet-500/15 border-violet-500/50 text-violet-100'
-                      : 'bg-slate-950/60 border-slate-800 text-slate-400'
+                      ? 'bg-violet-50 dark:bg-violet-500/15 border-violet-400 dark:border-violet-500/50 text-violet-900 dark:text-violet-100'
+                      : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 text-sm">
-                    <UserCircle2 className="w-4 h-4 text-violet-400" />
+                    <UserCircle2 className="w-4 h-4 text-violet-500 dark:text-violet-400" />
                     <span>摄像头画中画（实时合成进视频画面）</span>
                   </div>
                   <span className="text-xs font-medium">{config.webcamPip ? '开启' : '关闭'}</span>
@@ -696,16 +700,16 @@ export default function App() {
               </section>
 
               {/* Format & Countdown */}
-              <section className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+              <section className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-none flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-slate-400">输出格式</span>
-                  <div className="flex gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">输出格式</span>
+                  <div className="flex gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-lg border border-slate-200 dark:border-slate-800">
                     {(['mp4', 'webm'] as const).map((fmt) => (
                       <button
                         key={fmt}
                         onClick={() => updateConfig({ format: fmt })}
                         className={`px-3 py-1 rounded-md text-xs font-medium uppercase cursor-pointer ${
-                          config.format === fmt ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                          config.format === fmt ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                         }`}
                       >
                         {fmt}
@@ -715,14 +719,14 @@ export default function App() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-slate-400">开始倒计时</span>
-                  <div className="flex gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">开始倒计时</span>
+                  <div className="flex gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-lg border border-slate-200 dark:border-slate-800">
                     {([3, 0] as const).map((sec) => (
                       <button
                         key={sec}
                         onClick={() => updateConfig({ countdown: sec })}
                         className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer ${
-                          config.countdown === sec ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                          config.countdown === sec ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                         }`}
                       >
                         {sec === 0 ? '无' : `${sec} 秒`}
@@ -734,7 +738,7 @@ export default function App() {
 
               <button
                 onClick={() => void startRecording()}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-semibold text-base shadow-xl shadow-rose-950/50 transition flex items-center justify-center gap-2.5 cursor-pointer"
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-semibold text-base shadow-xl shadow-rose-500/25 dark:shadow-rose-950/50 transition flex items-center justify-center gap-2.5 cursor-pointer"
               >
                 <span className="w-3 h-3 rounded-full bg-white" />
                 <span>选择画面并开始录制</span>
@@ -743,16 +747,16 @@ export default function App() {
 
             {/* Right: PiP Visual Stage Preview */}
             <div className="lg:col-span-5">
-              <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
+              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-none space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">画中画预览</h2>
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">画中画预览</h2>
                   {config.webcamPip && (
                     <button
                       onClick={() => updateConfig({ pipMirror: !config.pipMirror })}
                       className={`text-xs flex items-center gap-1 px-2 py-1 rounded-md border cursor-pointer ${
                         config.pipMirror
-                          ? 'bg-violet-500/20 border-violet-500/50 text-violet-200'
-                          : 'bg-slate-800 border-slate-700 text-slate-400'
+                          ? 'bg-violet-50 dark:bg-violet-500/20 border-violet-300 dark:border-violet-500/50 text-violet-700 dark:text-violet-200'
+                          : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       <FlipHorizontal2 className="w-3.5 h-3.5" />
@@ -762,9 +766,9 @@ export default function App() {
                 </div>
 
                 {/* Mock Screen Stage */}
-                <div className="relative aspect-video rounded-xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 border border-slate-700/80 overflow-hidden flex items-center justify-center">
+                <div className="relative aspect-video rounded-xl bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 border border-slate-300/80 dark:border-slate-700/80 overflow-hidden flex items-center justify-center">
                   <div className="text-center text-xs text-slate-500 pointer-events-none">
-                    <Monitor className="w-8 h-8 mx-auto mb-1.5 opacity-40" />
+                    <Monitor className="w-8 h-8 mx-auto mb-1.5 opacity-50 dark:opacity-40" />
                     <span>屏幕画面区域</span>
                   </div>
 
@@ -813,7 +817,7 @@ export default function App() {
                 {config.webcamPip ? (
                   <div className="space-y-3 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">位置</span>
+                      <span className="text-slate-500 dark:text-slate-400">位置</span>
                       <div className="flex gap-1">
                         {pipPositions.map((p) => (
                           <button
@@ -822,7 +826,7 @@ export default function App() {
                             className={`px-2 py-1 rounded-md cursor-pointer ${
                               config.pipPosition === p.id
                                 ? 'bg-violet-600 text-white'
-                                : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                             }`}
                           >
                             {p.label}
@@ -832,7 +836,7 @@ export default function App() {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">形状</span>
+                      <span className="text-slate-500 dark:text-slate-400">形状</span>
                       <div className="flex gap-1">
                         {(
                           [
@@ -846,7 +850,7 @@ export default function App() {
                             className={`px-2.5 py-1 rounded-md cursor-pointer ${
                               config.pipShape === id
                                 ? 'bg-violet-600 text-white'
-                                : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                             }`}
                           >
                             {label}
@@ -856,7 +860,7 @@ export default function App() {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">尺寸</span>
+                      <span className="text-slate-500 dark:text-slate-400">尺寸</span>
                       <div className="flex gap-1">
                         {(
                           [
@@ -871,7 +875,7 @@ export default function App() {
                             className={`px-2.5 py-1 rounded-md cursor-pointer ${
                               config.pipSize === id
                                 ? 'bg-violet-600 text-white'
-                                : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                             }`}
                           >
                             {label}
@@ -893,22 +897,22 @@ export default function App() {
         {/* PHASE 2: COUNTDOWN */}
         {phase === 'countdown' && (
           <div className="flex flex-col items-center justify-center py-24 space-y-4">
-            <div className="w-32 h-32 rounded-full bg-rose-500/15 border-4 border-rose-500 flex items-center justify-center text-6xl font-bold text-rose-400 animate-pulse">
+            <div className="w-32 h-32 rounded-full bg-rose-50 dark:bg-rose-500/15 border-4 border-rose-500 flex items-center justify-center text-6xl font-bold text-rose-500 dark:text-rose-400 animate-pulse">
               {countdownVal}
             </div>
-            <p className="text-slate-400 text-sm">即将开始录制，请切换到目标画面...</p>
-            <button className="px-4 py-2 rounded-lg bg-slate-800 cursor-pointer" onClick={cancelStartup}>取消录制</button>
+            <p className="text-slate-500 dark:text-slate-400 text-sm">即将开始录制，请切换到目标画面...</p>
+            <button className="px-4 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 cursor-pointer" onClick={cancelStartup}>取消录制</button>
           </div>
         )}
 
         {/* PHASE 3: ACTIVE RECORDING */}
         {phase === 'recording' && (
           <div className="space-y-5 max-w-3xl mx-auto">
-            <div className="rounded-2xl overflow-hidden border border-slate-800 bg-black aspect-video shadow-2xl">
+            <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-black aspect-video shadow-2xl">
               <video ref={livePreviewRef} autoPlay muted playsInline className="w-full h-full object-contain" />
             </div>
 
-            <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-slate-800">
+            <div className="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-none">
               <div className="flex items-center gap-3">
                 <span
                   className={`w-3 h-3 rounded-full ${
@@ -919,14 +923,14 @@ export default function App() {
                   <div className="text-sm font-semibold">
                     {isPaused ? '录制已暂停' : '正在高清录制中'}
                   </div>
-                  <div className="text-xs font-mono text-slate-400">{formatDuration(elapsedMs)}</div>
+                  <div className="text-xs font-mono text-slate-500 dark:text-slate-400">{formatDuration(elapsedMs)}</div>
                 </div>
               </div>
 
               <div className="flex items-center gap-2.5">
                 <button
                   onClick={() => applyAction(isPaused ? 'resume' : 'pause')}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-medium cursor-pointer"
                 >
                   {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
                   <span>{isPaused ? '继续录制' : '暂停'}</span>
@@ -952,23 +956,23 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-8 space-y-4">
               {result.fallbackNotice && (
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-800 dark:text-amber-200">
                   {result.fallbackNotice}
                 </div>
               )}
 
-              <div className="rounded-2xl overflow-hidden border border-slate-800 bg-black shadow-2xl">
+              <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-black shadow-2xl">
                 <video src={result.url} controls className="w-full max-h-[62vh] object-contain" />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900 border border-slate-800">
-                <div className="flex items-center gap-4 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-none">
+                <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
                   <span>时长：{formatDuration(result.durationMs)}</span>
                   <span>
                     分辨率：{result.width}×{result.height}
                   </span>
                   <span>大小：{formatBytes(result.blob.size)}</span>
-                  <span className="uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-medium">
+                  <span className="uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">
                     {result.extension}
                   </span>
                 </div>
@@ -976,7 +980,7 @@ export default function App() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={resetToSetup}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>重新录制</span>
@@ -994,18 +998,18 @@ export default function App() {
 
             {/* Right: GIF Exporter */}
             <div className="lg:col-span-4">
-              <div className="p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4">
+              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xs dark:shadow-none space-y-4">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-400" />
+                  <Sparkles className="w-4 h-4 text-amber-500 dark:text-amber-400" />
                   <h2 className="text-sm font-semibold">导出动态 GIF</h2>
                 </div>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   本地转码，每次最多 {MAX_GIF_FRAMES} 帧。当前帧率可导出 {MAX_GIF_FRAMES / gifFps} 秒。
                 </p>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <label className="space-y-1">
-                    <span className="text-slate-400 block">起始秒数</span>
+                    <span className="text-slate-500 dark:text-slate-400 block">起始秒数</span>
                     <input
                       type="number"
                       min={0}
@@ -1013,11 +1017,11 @@ export default function App() {
                       step={0.01}
                       value={gifStart}
                       onChange={(e) => setGifStart(Math.max(0, Number(e.target.value)))}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 outline-none focus:border-indigo-500"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:border-indigo-500"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-slate-400 block">结束秒数</span>
+                    <span className="text-slate-500 dark:text-slate-400 block">结束秒数</span>
                     <input
                       type="number"
                       min={0.1}
@@ -1025,13 +1029,13 @@ export default function App() {
                       step={0.01}
                       value={gifEnd}
                       onChange={(e) => setGifEnd(Number(e.target.value))}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 outline-none focus:border-indigo-500"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:border-indigo-500"
                     />
                   </label>
                 </div>
 
                 <div className="space-y-1.5 text-xs">
-                  <span className="text-slate-400 block">帧率 (FPS)</span>
+                  <span className="text-slate-500 dark:text-slate-400 block">帧率 (FPS)</span>
                   <div className="grid grid-cols-3 gap-1.5">
                     {[8, 10, 15].map((fps) => (
                       <button
@@ -1040,7 +1044,7 @@ export default function App() {
                         className={`py-1.5 rounded-lg cursor-pointer ${
                           gifFps === fps
                             ? 'bg-indigo-600 text-white font-medium'
-                            : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                         }`}
                       >
                         {fps} FPS
@@ -1050,7 +1054,7 @@ export default function App() {
                 </div>
 
                 <div className="space-y-1.5 text-xs">
-                  <span className="text-slate-400 block">最大宽度</span>
+                  <span className="text-slate-500 dark:text-slate-400 block">最大宽度</span>
                   <div className="grid grid-cols-3 gap-1.5">
                     {[480, 640, 800].map((w) => (
                       <button
@@ -1059,7 +1063,7 @@ export default function App() {
                         className={`py-1.5 rounded-lg cursor-pointer ${
                           gifWidth === w
                             ? 'bg-indigo-600 text-white font-medium'
-                            : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                         }`}
                       >
                         {w}px
@@ -1068,17 +1072,17 @@ export default function App() {
                   </div>
                 </div>
 
-                {gifError && <p role="alert" className="text-xs text-rose-300">{gifError}</p>}
+                {gifError && <p role="alert" className="text-xs text-rose-600 dark:text-rose-300">{gifError}</p>}
                 {gifProgress !== null ? (
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-300">
+                    <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
                       <span className="flex items-center gap-1.5">
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-400" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-500 dark:text-indigo-400" />
                         正在编码 GIF...
                       </span>
                       <span className="font-mono">{Math.round(gifProgress * 100)}%</span>
                     </div>
-                    <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
                       <div
                         className="h-full bg-indigo-500 transition-all duration-100"
                         style={{ width: `${Math.round(gifProgress * 100)}%` }}
@@ -1086,7 +1090,7 @@ export default function App() {
                     </div>
                     <button
                       onClick={() => gifAbortRef.current?.abort()}
-                      className="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer"
+                      className="w-full py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs text-slate-700 dark:text-slate-300 cursor-pointer"
                     >
                       取消转换
                     </button>

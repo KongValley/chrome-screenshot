@@ -24,6 +24,7 @@ import {
 import { CaptureSummary, Rect } from '../shared/types';
 import { deleteCapture, getCapture, listCaptures } from '../shared/storage';
 import { formatFileName } from '../shared/imageUtils';
+import { ThemeToggle } from '../shared/ThemeToggle';
 import {
   Annotation,
   COLOR_PALETTE,
@@ -571,16 +572,16 @@ export default function App() {
   ];
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 select-none overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 select-none overflow-hidden">
       {/* Top Toolbar */}
-      <header className="h-14 shrink-0 px-3 border-b border-slate-800 bg-slate-900/90 flex items-center justify-between gap-2 overflow-x-auto">
+      <header className="h-14 shrink-0 px-3 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 flex items-center justify-between gap-2 overflow-x-auto">
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setSidebarOpen((v) => !v)}
             className={`p-2 rounded-lg border transition cursor-pointer ${
               sidebarOpen
-                ? 'bg-indigo-600/20 border-indigo-500/50 text-indigo-300'
-                : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800'
+                ? 'bg-indigo-50 dark:bg-indigo-600/20 border-indigo-300 dark:border-indigo-500/50 text-indigo-600 dark:text-indigo-300'
+                : 'bg-slate-100 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
             }`}
             title="历史截图"
           >
@@ -588,14 +589,14 @@ export default function App() {
           </button>
           <span className="text-sm font-semibold tracking-tight hidden sm:inline">SnapCast 编辑器</span>
           {current && (
-            <span className="text-[11px] font-mono text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-md hidden md:inline">
+            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-md hidden md:inline">
               {current.width} × {current.height}
             </span>
           )}
         </div>
 
         {/* Drawing Tools */}
-        <div className="flex items-center gap-1 bg-slate-950/90 p-1 rounded-xl border border-slate-800 shrink-0">
+        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950/90 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shrink-0">
           {tools.map((t) => (
             <button
               key={t.id}
@@ -607,7 +608,7 @@ export default function App() {
               className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
                 tool === t.id
                   ? 'bg-indigo-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/80 dark:hover:bg-slate-800'
               }`}
             >
               {t.icon}
@@ -618,27 +619,35 @@ export default function App() {
 
         {/* Color & Size */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center gap-1 bg-slate-950/80 px-2 py-1.5 rounded-xl border border-slate-800">
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950/80 px-2 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
             {COLOR_PALETTE.map((c) => (
               <button
                 key={c}
                 onClick={() => setColor(c)}
                 className={`w-4 h-4 rounded-full transition cursor-pointer ${
-                  color === c ? 'ring-2 ring-offset-2 ring-offset-slate-950 ring-sky-400 scale-110' : ''
+                  color === c ? 'ring-2 ring-offset-2 ring-offset-slate-100 dark:ring-offset-slate-950 ring-sky-500 dark:ring-sky-400 scale-110' : ''
+                } ${
+                  c === '#ffffff'
+                    ? 'border border-slate-300 dark:border-transparent'
+                    : c === '#0f172a'
+                      ? 'dark:border dark:border-slate-600'
+                      : ''
                 }`}
-                style={{ backgroundColor: c, border: c === '#0f172a' ? '1px solid #475569' : undefined }}
+                style={{ backgroundColor: c }}
                 title={c}
               />
             ))}
           </div>
 
-          <div className="flex items-center gap-0.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+          <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-950/80 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
             {STROKE_SIZES.map((s, idx) => (
               <button
                 key={s.label}
                 onClick={() => setSizeIdx(idx)}
                 className={`px-2 py-1 rounded-lg text-[11px] transition cursor-pointer ${
-                  sizeIdx === idx ? 'bg-slate-700 text-white font-medium' : 'text-slate-400 hover:text-slate-200'
+                  sizeIdx === idx
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-medium shadow-xs dark:shadow-none'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {s.label}
@@ -653,7 +662,7 @@ export default function App() {
             disabled={!canUndo}
             onClick={undo}
             title="撤销 (Ctrl+Z)"
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-slate-200 cursor-pointer"
+            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-35 text-slate-700 dark:text-slate-200 cursor-pointer"
           >
             <Undo2 className="w-4 h-4" />
           </button>
@@ -661,7 +670,7 @@ export default function App() {
             disabled={!canRedo}
             onClick={redo}
             title="重做 (Ctrl+Y)"
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-slate-200 cursor-pointer"
+            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-35 text-slate-700 dark:text-slate-200 cursor-pointer"
           >
             <Redo2 className="w-4 h-4" />
           </button>
@@ -669,13 +678,13 @@ export default function App() {
             <button
               onClick={deleteSelected}
               title="删除选中标注 (Delete)"
-              className="p-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 cursor-pointer"
+              className="p-2 rounded-lg bg-rose-50 dark:bg-rose-500/20 hover:bg-rose-100 dark:hover:bg-rose-500/30 text-rose-600 dark:text-rose-300 cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
             </button>
           )}
 
-          <div className="w-px h-6 bg-slate-800 mx-1" />
+          <div className="w-px h-6 bg-slate-200 dark:bg-slate-800 mx-1" />
 
           <button
             disabled={!current}
@@ -689,7 +698,7 @@ export default function App() {
           <button
             disabled={!current}
             onClick={() => downloadImage('png')}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 text-xs font-medium transition cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 text-slate-700 dark:text-slate-100 text-xs font-medium transition cursor-pointer"
             title="下载无损 PNG"
           >
             <Download className="w-3.5 h-3.5" />
@@ -699,11 +708,13 @@ export default function App() {
           <button
             disabled={!current}
             onClick={() => downloadImage('jpeg')}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 text-xs font-medium transition cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 text-slate-700 dark:text-slate-100 text-xs font-medium transition cursor-pointer"
             title="下载压缩 JPG"
           >
             <span>JPG</span>
           </button>
+
+          <ThemeToggle className="p-2" />
         </div>
       </header>
 
@@ -711,10 +722,10 @@ export default function App() {
       <div className="flex-1 flex min-h-0 relative">
         {/* Sidebar: Capture History */}
         {sidebarOpen && (
-          <aside className="w-64 shrink-0 border-r border-slate-800 bg-slate-900/70 flex flex-col">
-            <div className="p-3 border-b border-slate-800 flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-300">截图历史 ({captures.length})</span>
-              <label className="text-[11px] text-indigo-400 hover:text-indigo-300 flex items-center gap-1 cursor-pointer">
+          <aside className="w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/70 flex flex-col">
+            <div className="p-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">截图历史 ({captures.length})</span>
+              <label className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 flex items-center gap-1 cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 <span>打开本地</span>
                 <input type="file" accept="image/*" className="hidden" onChange={handleUploadLocal} />
@@ -734,23 +745,23 @@ export default function App() {
                     onClick={() => void loadImageIntoEditor(item.id).catch(() => showToast('读取截图失败'))}
                     className={`group rounded-xl overflow-hidden border transition cursor-pointer ${
                       activeCaptureId === item.id
-                        ? 'border-indigo-500 bg-slate-800/80'
-                        : 'border-slate-800 bg-slate-900 hover:border-slate-700'
+                        ? 'border-indigo-500 bg-indigo-50/70 dark:bg-slate-800/80'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
                     }`}
                   >
-                    <div className="relative aspect-video bg-slate-950 overflow-hidden">
+                    <div className="relative aspect-video bg-slate-100 dark:bg-slate-950 overflow-hidden">
                       <img src={item.thumbnail} alt={item.title} className="w-full h-full object-cover" />
                       <button
                         onClick={(e) => void handleDeleteCapture(item.id, e)}
-                        className="absolute top-1.5 right-1.5 p-1 rounded-md bg-slate-950/80 text-slate-300 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                        className="absolute top-1.5 right-1.5 p-1 rounded-md bg-white/90 dark:bg-slate-950/80 text-slate-600 dark:text-slate-300 hover:text-rose-500 dark:hover:text-rose-400 opacity-0 group-hover:opacity-100 transition cursor-pointer shadow-xs"
                         title="删除记录"
                       >
                         <X className="w-3 h-3" />
                       </button>
                     </div>
                     <div className="p-2">
-                      <div className="text-xs font-medium text-slate-200 truncate">{item.title}</div>
-                      <div className="text-[10px] text-slate-400 mt-0.5 flex items-center justify-between">
+                      <div className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">{item.title}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center justify-between">
                         <span>
                           {item.width}×{item.height}
                         </span>
@@ -767,11 +778,11 @@ export default function App() {
         {/* Canvas Workspace */}
         <div
           ref={viewportRef}
-          className="flex-1 min-w-0 overflow-auto flex p-8 bg-slate-950 relative"
+          className="flex-1 min-w-0 overflow-auto flex p-8 bg-slate-100 dark:bg-slate-950 relative"
         >
           {!current ? (
             <div className="m-auto text-center space-y-4">
-              <p className="text-slate-400 text-sm">当前没有打开的图片</p>
+              <p className="text-slate-500 dark:text-slate-400 text-sm">当前没有打开的图片</p>
               <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium cursor-pointer transition">
                 <Upload className="w-4 h-4" />
                 <span>从本地选择图片标注</span>
@@ -780,7 +791,7 @@ export default function App() {
             </div>
           ) : (
             <div
-              className="relative m-auto shrink-0 shadow-2xl shadow-black/70 ring-1 ring-slate-700/80 checkerboard"
+              className="relative m-auto shrink-0 shadow-xl shadow-slate-900/15 dark:shadow-2xl dark:shadow-black/70 ring-1 ring-slate-300/80 dark:ring-slate-700/80 checkerboard"
               style={{
                 width: Math.max(1, Math.round(current.width * zoom)),
                 height: Math.max(1, Math.round(current.height * zoom)),
@@ -839,7 +850,7 @@ export default function App() {
                     }
                   }}
                   placeholder="输入文字..."
-                  className="absolute bg-slate-950/70 border border-sky-400 rounded px-1.5 py-0.5 outline-none resize-none min-w-[140px]"
+                  className="absolute bg-white/85 dark:bg-slate-950/70 border border-sky-500 dark:border-sky-400 rounded px-1.5 py-0.5 outline-none resize-none min-w-[140px]"
                   style={{
                     left: textInput.x * zoom,
                     top: textInput.y * zoom,
@@ -856,8 +867,8 @@ export default function App() {
 
           {/* Crop confirm floating bar */}
           {tool === 'crop' && cropRect && cropRect.width >= 8 && cropRect.height >= 8 && (
-            <div className="fixed bottom-16 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl shadow-2xl z-30">
-              <span className="text-xs text-slate-300 font-mono">
+            <div className="fixed bottom-16 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-xl shadow-2xl z-30">
+              <span className="text-xs text-slate-700 dark:text-slate-300 font-mono">
                 {Math.round(cropRect.width)} × {Math.round(cropRect.height)} px
               </span>
               <button
@@ -868,7 +879,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => setCropRect(null)}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs cursor-pointer"
               >
                 取消
               </button>
@@ -877,25 +888,25 @@ export default function App() {
 
           {/* Bottom Zoom Bar */}
           {current && (
-            <div className="fixed bottom-4 right-5 flex items-center gap-1 bg-slate-900/95 border border-slate-800 px-2 py-1 rounded-xl shadow-lg text-xs">
+            <div className="fixed bottom-4 right-5 flex items-center gap-1 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 px-2 py-1 rounded-xl shadow-lg text-xs">
               <button
                 onClick={() => setZoom((previous) => Math.max(0.01, Number((previous - 0.15).toFixed(2))))}
-                className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
                 title="缩小"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
-              <span className="w-12 text-center font-mono text-slate-200">{Math.round(zoom * 100)}%</span>
+              <span className="w-12 text-center font-mono text-slate-700 dark:text-slate-200">{Math.round(zoom * 100)}%</span>
               <button
                 onClick={() => setZoom((z) => Math.min(3, Number((z + 0.15).toFixed(2))))}
-                className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
                 title="放大"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => fitToViewport(current.width, current.height)}
-                className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
                 title="适应屏幕"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
@@ -905,7 +916,7 @@ export default function App() {
 
           {/* Toast */}
           {toast && (
-            <div className="fixed top-18 left-1/2 -translate-x-1/2 bg-slate-900 border border-slate-700 text-slate-100 text-xs px-4 py-2 rounded-full shadow-xl z-40">
+            <div className="fixed top-18 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-slate-800 border border-slate-700 text-white text-xs px-4 py-2 rounded-full shadow-xl z-40">
               {toast}
             </div>
           )}

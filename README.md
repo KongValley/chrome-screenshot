@@ -4,7 +4,7 @@
 
 ## 安装发布版
 
-1. 在 [GitHub Releases](https://github.com/KongValley/chrome-screenshot/releases/latest) 下载 `SnapCast-v1.0.3.zip` 并解压。
+1. 在 [GitHub Releases](https://github.com/KongValley/chrome-screenshot/releases/latest) 下载 `SnapCast-v1.0.4.zip` 并解压。
 2. 打开 `chrome://extensions/`，开启开发者模式，点击「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的目录。
 3. `manifest.json` 已固定公钥 `"key"`，在不同目录或电脑上加载已解压扩展时扩展 ID 保持不变（`mjkebgbihpgceohhjgmfcfeomhkfjded`），升级时先保存正在进行的录制和编辑，再更新文件并点击「重新加载」即可。
 
@@ -21,7 +21,8 @@
 - 绘图工具：选择/移动 (`V`)、自由画笔 (`P`)、箭头 (`A`)、矩形 (`R`)、椭圆 (`O`)、文字 (`T`)、像素级马赛克打码 (`M`)、裁剪 (`C`)
 - 完整撤销 / 重做（`Ctrl+Z` / `Ctrl+Y`）、缩放适配、颜色与粗细切换
 - 一键复制到剪贴板，导出 PNG 时保留透明区域，导出 JPG 时使用白色背景
-- IndexedDB 在本地保留最近 20 张截图，弹窗只加载最近 3 张缩略图。旧版历史记录在读取时自动转换。也可打开本地图片进行标注。
+- 本地保留最近 20 张截图，弹窗显示最近 3 张。点击「查看全部」或「图库」展开截图历史，点击缩略图即可切换。旧版历史记录在读取时自动转换。也可打开本地图片进行标注。
+- 在弹窗或图库中点击「清空历史」并确认，即可删除全部截图记录。删除后无法恢复。
 
 ### 3. 高清屏幕录制工作室
 - 录制范围：标签页 / 应用窗口 / 整个屏幕

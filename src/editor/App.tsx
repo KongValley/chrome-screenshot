@@ -25,6 +25,7 @@ import { CaptureSummary, Rect } from '../shared/types';
 import { deleteCapture, getCapture, listCaptures } from '../shared/storage';
 import { formatFileName } from '../shared/imageUtils';
 import { ThemeToggle } from '../shared/ThemeToggle';
+import { ClearHistoryButton, subscribeToHistoryClear } from '../shared/ClearHistoryButton';
 import {
   Annotation,
   COLOR_PALETTE,
@@ -39,10 +40,12 @@ import {
   translateAnnotation,
 } from './renderer';
 
+const initialCaptureId = new URLSearchParams(window.location.search).get('id');
+
 export default function App() {
   const [captures, setCaptures] = useState<CaptureSummary[]>([]);
   const [activeCaptureId, setActiveCaptureId] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(!initialCaptureId);
 
   const [history, setHistory] = useState<EditorSnapshot[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
@@ -132,17 +135,20 @@ export default function App() {
     [fitToViewport, showToast]
   );
 
-  // Initial load from URL ?id=... or latest capture in IndexedDB
+  // Gallery links omit the ID and preview the newest screenshot alongside the list.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const idParam = params.get('id');
-
     let cancelled = false;
+    const unsubscribe = subscribeToHistoryClear(() => {
+      cancelled = true;
+      // Keep any work in progress in other editor tabs open as a standalone image.
+      setActiveCaptureId(null);
+      setCaptures([]);
+    });
     void (async () => {
       const all = await listCaptures();
       if (cancelled) return;
       setCaptures(all);
-      const target = all.find((item) => item.id === idParam) ?? all[0];
+      const target = all.find((item) => item.id === initialCaptureId) ?? all[0];
       if (target) {
         await loadImageIntoEditor(target.id);
       } else {
@@ -151,6 +157,7 @@ export default function App() {
     })().catch(() => showToast('加载截图历史失败'));
     return () => {
       cancelled = true;
+      unsubscribe();
       loadSequence.current++;
       if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
     };
@@ -541,22 +548,41 @@ export default function App() {
     e.target.value = '';
   };
 
+  const clearEditor = () => {
+    if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
+    imageUrlRef.current = null;
+    baseImageRef.current = null;
+    dragStateRef.current.active = false;
+    setHistory([]);
+    setHistoryIdx(-1);
+    setActiveCaptureId(null);
+    setSelectedId(null);
+    setDraft(null);
+    setCropRect(null);
+    setTextInput(null);
+  };
+
+  const handleHistoryCleared = () => {
+    loadSequence.current++;
+    setCaptures([]);
+    if (activeCaptureId) clearEditor();
+    showToast('已清空截图历史');
+  };
+
   const handleDeleteCapture = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    await deleteCapture(id);
-    const updated = captures.filter((c) => c.id !== id);
-    setCaptures(updated);
-    if (activeCaptureId === id) {
-      if (updated.length > 0) await loadImageIntoEditor(updated[0].id);
+    try {
+      await deleteCapture(id);
+      setCaptures((items) => items.filter((item) => item.id !== id));
+      if (activeCaptureId !== id) return;
+      const next = captures.find((item) => item.id !== id);
+      if (next) await loadImageIntoEditor(next.id);
       else {
         loadSequence.current++;
-        if (imageUrlRef.current) URL.revokeObjectURL(imageUrlRef.current);
-        imageUrlRef.current = null;
-        baseImageRef.current = null;
-        setHistory([]);
-        setHistoryIdx(-1);
-        setActiveCaptureId(null);
+        clearEditor();
       }
+    } catch {
+      showToast('更新截图历史失败，请重试');
     }
   };
 
@@ -725,6 +751,9 @@ export default function App() {
           <aside className="w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/70 flex flex-col">
             <div className="p-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">截图历史 ({captures.length})</span>
+              {captures.length > 0 && (
+                <ClearHistoryButton onCleared={handleHistoryCleared} onError={showToast} />
+              )}
               <label className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 flex items-center gap-1 cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 <span>打开本地</span>

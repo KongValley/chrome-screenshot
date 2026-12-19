@@ -28,6 +28,7 @@ import { listCaptures } from '../shared/storage';
 import { useRecordConfig } from '../shared/useRecordConfig';
 import { formatDuration } from '../shared/imageUtils';
 import { ThemeToggle } from '../shared/ThemeToggle';
+import { ClearHistoryButton, subscribeToHistoryClear } from '../shared/ClearHistoryButton';
 
 type TabKey = 'screenshot' | 'record';
 
@@ -41,7 +42,14 @@ export default function App() {
   const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
-    void listCaptures(3).then(setRecentCaptures).catch(() => setError('加载最近截图失败'));
+    let loadingCaptures = true;
+    const unsubscribe = subscribeToHistoryClear(() => {
+      loadingCaptures = false;
+      setRecentCaptures([]);
+    });
+    void listCaptures(3).then((items) => {
+      if (loadingCaptures) setRecentCaptures(items);
+    }).catch(() => setError('加载最近截图失败'));
     let pending = true;
     const onChange = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
       if (area !== 'session' || !changes[RECORDING_STATE_KEY]) return;
@@ -57,6 +65,8 @@ export default function App() {
       })
       .catch(() => {});
     return () => {
+      loadingCaptures = false;
+      unsubscribe();
       pending = false;
       chrome.storage.onChanged.removeListener(onChange);
     };
@@ -110,7 +120,7 @@ export default function App() {
           <button
             onClick={() => void triggerAction('editor', { type: 'OPEN_EDITOR' })}
             className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 flex items-center gap-1 px-2 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-            title="打开标注编辑器"
+            title="查看全部截图"
           >
             <History className="w-3.5 h-3.5" />
             <span>图库</span>
@@ -273,8 +283,15 @@ export default function App() {
             {/* Recent Captures */}
             {recentCaptures.length > 0 && (
               <div className="pt-2">
-                <div className="flex items-center justify-between mb-1.5 px-0.5">
-                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">最近截图</span>
+                <div className="flex items-center gap-3 mb-1.5 px-0.5">
+                  <span className="mr-auto text-[11px] font-medium text-slate-500 dark:text-slate-400">最近截图</span>
+                  <ClearHistoryButton
+                    onCleared={() => {
+                      setRecentCaptures([]);
+                      setError(null);
+                    }}
+                    onError={setError}
+                  />
                   <button
                     onClick={() => void triggerAction('editor', { type: 'OPEN_EDITOR' })}
                     className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 cursor-pointer"

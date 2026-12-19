@@ -1,6 +1,6 @@
 {
   "name": "snapcast-chrome-extension",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "type": "module",
   "description": "Chrome Manifest V3 screenshot, annotation, and screen recording extension",

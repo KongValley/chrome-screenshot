@@ -115,6 +115,13 @@ export async function deleteCapture(id: string): Promise<void> {
   });
 }
 
+export async function clearCaptures(): Promise<void> {
+  await withCaptures('readwrite', (store) => {
+    store.clear();
+    return () => undefined;
+  });
+}
+
 export const RECORD_CONFIG_KEY = 'snapcast_record_config';
 
 export async function loadRecordConfig(): Promise<RecordConfig> {
